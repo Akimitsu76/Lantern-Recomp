@@ -655,9 +655,18 @@ def _build_native(source, workspace, cancel=None, emit=None, jobs=2, allow_downl
                                  '-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF', '-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF'])
         run('Compilar port local', [cmake, '--build', build, '--parallel', str(jobs)])
     emit({'stage': 'compile', 'state': 'completed'})
-    emit({'stage': 'verify', 'state': 'running', 'message': 'Conferindo o executável e as bibliotecas'})
-    suffix = '.exe' if os.name == 'nt' else ''
+
+    # Aplica patch de 240 FPS no binário compilado
     binary = build / ('aster_green_lantern' + suffix)
+    if binary.is_file():
+        emit({'stage': 'compile', 'state': 'running', 'message': 'Aplicando patch de 240 FPS'})
+        try:
+            from .patch_fps_240 import patch_binary
+            patch_binary(binary)
+        except Exception as exc:
+            emit({'stage': 'compile', 'state': 'running', 'message': f'Aviso: falha ao aplicar patch FPS: {exc}'})
+
+    emit({'stage': 'verify', 'state': 'running', 'message': 'Conferindo o executável e as bibliotecas'})
     if not binary.is_file():
         raise PortError('BUILD_ARTIFACT', 'A compilação não gerou o executável esperado.')
     for directory in [prefix / 'bin', prefix / 'lib']:
