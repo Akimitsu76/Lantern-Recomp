@@ -68,6 +68,8 @@ def parse_arguments(argv=None):
     parser.add_argument('--unlimited-target', choices=graphics.UNLIMITED_TARGETS,
                         default=graphics.DEFAULT_UNLIMITED_TARGET,
                         help='Alvo do relógio da engine no modo ilimitado: 120 (padrão) ou 240 fps.')
+    parser.add_argument('--experimental-unlimited-fps', action='store_true',
+                        help='Ativa o modo unlimited FPS experimental (bypass de pacing).')
     parser.add_argument('--graphics-preset', choices=graphics.PRESETS, default='default',
                         help='Preset gráfico. Padrão: default (mesmos valores do build principal).')
     parser.add_argument('--antialiasing', choices=graphics.ANTIALIASING,

@@ -309,9 +309,11 @@ def cvar_arguments(data):
         width, height = data['output_resolution'].split('x')
         arguments.extend([f'--window_width={width}', f'--window_height={height}'])
     if data['fps_target'] == 'unlimited':
-        # The host hook reads this CVar to raise the guest engine clock target.
-        # Without it the old hook pinned gameplay at 60 even with pacing bypassed.
+        # The host hook reads these CVars to raise the guest engine clock target
+        # and bypass guest pacing. Without them the old hook pinned gameplay at 60
+        # even with pacing bypassed.
         arguments.append(f"--aster_unlimited_target={data['unlimited_target']}")
+        arguments.append('--aster_experimental_unlimited_fps=true')
     return arguments
 
 

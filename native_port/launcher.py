@@ -1648,7 +1648,7 @@ class Launcher(PortalShell):
         if data['fps_target'] == 'unlimited':
             command += ['--present-mode', 'immediate',
                         '--unlimited-target', data['unlimited_target'],
-                        '--aster_experimental_unlimited_fps=true']
+                        '--experimental-unlimited-fps']
         if self.hd_texture_pack.get() and data['texture_quality'] in ('high', 'ultra'):
             command += ['--hd-texture-pack', self.hd_texture_pack.get()]
         command += ['--controls-json', json.dumps(self.controls_panel.get_settings(),
