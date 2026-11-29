@@ -1,3 +1,7 @@
-# Preserve pinned vendor hashes and the generated shader byte contract on Windows.
-integrations/rexglue/swap-aa/Fxaa3_11.h text eol=lf
-integrations/rexglue/swap-aa/fxaa_quality_source.h text eol=lf
+# Ignorar arquivos muito grandes (>50MB) - usar releases/ para distribuição direta
+games/linux/green_lantern.appimage filter=lfs diff=lfs merge=lfs -text
+releases/v2/*.appimage filter=lfs diff=lfs merge=lfs -text
+
+# Se lfs não funcionar, manter como binary puro para Linux
+*.appimage text
+*.exe text
