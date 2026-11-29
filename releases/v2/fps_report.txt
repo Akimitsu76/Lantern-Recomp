@@ -48,3 +48,4 @@ RECOMENDACOES:
 3. Testar com outras configurações de backend/recurso para isolar a causa
 
 ============================================================
+# Limpeza completa após commit
