@@ -108,13 +108,13 @@ extern "C" void sub_82402E38(PPCContext& ctx, uint8_t* base) {
     constexpr uint32_t kTarget240 = 0x43700000u;  // 240.0f
     const uint32_t current_target = REX_LOAD_U32(target);
     if (unlimited) {
-        // The old hook pinned the guest clock to 60 while presentation ran
-        // free, so gameplay stayed at 60. Raise the engine target itself.
-        const uint32_t wanted = REXCVAR_GET(aster_unlimited_target) == 240
-                                    ? kTarget240 : kTarget120;
-        if (current_target == kTarget30 || current_target == kTarget60) {
-            REX_STORE_U32(target, wanted);
-        }
+        // Force the engine target on every call, not only when the guest
+        // currently reports 30/60. A target already at 120/240 previously
+        // skipped this block, leaving gameplay at the old rate. Default to
+        // 240 so a failed CVar parse cannot silently keep the old target.
+        const uint32_t wanted = REXCVAR_GET(aster_unlimited_target) == 120
+                                    ? kTarget120 : kTarget240;
+        REX_STORE_U32(target, wanted);
     } else if (REXCVAR_GET(aster_experimental_60fps) && current_target == kTarget30) {
         REX_STORE_U32(target, kTarget60);
     }

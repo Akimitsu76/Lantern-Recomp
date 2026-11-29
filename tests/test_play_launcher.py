@@ -179,6 +179,7 @@ class PlayLauncherTests(unittest.TestCase):
         report.write_text(json.dumps({
             'command': [f'--game_data_root={game}', '--render_target_path_vulkan=fsi',
                         '--aster_experimental_unlimited_fps=true', '--aster_unlimited_target=120',
+                        '--video_mode_refresh_rate=120',
                         '--vsync=false', '--vulkan_allow_present_mode_immediate=true'],
             'xex_sha256_after': identity,
             'executable_sha256': launcher.digest(binary),
@@ -206,6 +207,7 @@ class PlayLauncherTests(unittest.TestCase):
             self.assertEqual(arguments[0], str(binary))
             self.assertIn('--aster_experimental_unlimited_fps=true', arguments)
             self.assertIn('--aster_unlimited_target=120', arguments)
+            self.assertIn('--video_mode_refresh_rate=120', arguments)
             self.assertIn('--vsync=false', arguments)
             self.assertIn('--vulkan_allow_present_mode_immediate=true', arguments)
             self.assertIn(f'--user_data_root={root / launcher.EXPERIMENTAL_UNLIMITED_RUNTIME / "user"}', arguments)
@@ -228,6 +230,7 @@ class PlayLauncherTests(unittest.TestCase):
                 self.assertEqual(launcher.main(), 0)
             arguments = shlex.split(output.getvalue().splitlines()[-1])
             self.assertIn('--aster_unlimited_target=240', arguments)
+            self.assertIn('--video_mode_refresh_rate=240', arguments)
             self.assertIn('240 fps', output.getvalue())
 
     def test_unlimited_rejects_slow_reference(self):

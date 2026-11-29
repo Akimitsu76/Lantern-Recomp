@@ -314,6 +314,11 @@ def cvar_arguments(data):
         # even with pacing bypassed.
         arguments.append(f"--aster_unlimited_target={data['unlimited_target']}")
         arguments.append('--aster_experimental_unlimited_fps=true')
+        # The guest vblank interrupt is pinned to the emulated video mode even
+        # when host VSync is off. Leave it at the 60 Hz default and the engine
+        # still waits 60 times per second, no matter what the hook writes to
+        # the engine target. Raise the emulated refresh rate to match.
+        arguments.append(f"--video_mode_refresh_rate={data['unlimited_target']}")
     return arguments
 
 

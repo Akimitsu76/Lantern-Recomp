@@ -75,7 +75,7 @@ extern "C" void __imp__sub_825AEB90(PPCContext& ctx,uint8_t* base) { ++swap_call
             result = subprocess.run([str(binary)], capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_uncapped_preserves_guest_routine_and_only_adjusts_known_pacing_clock(self):
+    def test_uncapped_forces_target_and_preserves_guest_routine(self):
         self.run_cpp(r'''
 
 void invoke() {
@@ -96,20 +96,28 @@ int main() {
     invoke();
     assert(words[0x82836A24u]==0x42700000u && comparison_seen==77);
     aster_experimental_60fps=false;aster_experimental_unlimited_fps=true;
+    aster_unlimited_target=240;
     for(uint32_t current : {0u,1u,123u,0x7FFFFFFFu,0x80000000u,0xFFFFFFFFu}) {
         words[0x82BA0348u]=current;words[0x8283E2F8u]=77;
         invoke();
+        assert(words[0x82836A24u]==0x43700000u);
         assert(comparison_seen==uint32_t(current-1));
         assert(uint32_t(current-comparison_seen)==1);
         assert(words[0x82BA0348u]==current); // Never accelerate display time.
     }
     words[0x8283E2F8u]=77;words[0x8283E2CCu]=1;
     invoke();assert(comparison_seen==77);
-    words[0x8283E2CCu]=0;words[0x82836A24u]=0xDEADBEEFu;
-    invoke();assert(comparison_seen==77 && words[0x82836A24u]==0xDEADBEEFu);
-    words[0x82836A24u]=0x42700000u;
+    // Unlimited now overrides any pre-existing target, including unknown values,
+    // so a target already at 120/240 can no longer keep gameplay at the old rate.
+    words[0x8283E2CCu]=0;words[0x82836A24u]=0xDEADBEEFu;words[0x82BA0348u]=123;
+    invoke();
+    assert(words[0x82836A24u]==0x43700000u && comparison_seen==122);
+    // The 120 selection remains available and is written on every call.
+    aster_unlimited_target=120;words[0x82836A24u]=0xDEADBEEFu;invoke();
+    assert(words[0x82836A24u]==0x42F00000u);
+    aster_unlimited_target=240;words[0x82836A24u]=0x42700000u;
     for(uint32_t callback : {0u,0x82402710u,0xDEADBEEFu}) {
-        words[0x82839488u]=callback;invoke();assert(comparison_seen==77);
+        words[0x82839488u]=callback;invoke();assert(comparison_seen==122);
     }
 }
 ''')

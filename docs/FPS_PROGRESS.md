@@ -205,13 +205,34 @@ presets e a sensação de 60/ilimitado continuam dependendo do usuário.
 O hook antigo (`portable_timing.cpp`, `sub_82402E38`) elevava o alvo global de
 30 (`0x41F00000`) para 60 (`0x42700000`) e removia a espera de pacing. Assim, a
 apresentação passava de 400/s, mas o relógio da simulação continuava em 60 — a
-queixa de que a gameplay ficava travada em 60 fps. O hook agora lê a CVar
-`aster_unlimited_target` (padrão `120`, valores `120`/`240`) e escreve
-`0x42F00000` (120.0f) ou `0x43700000` (240.0f) no mesmo endereço. O seed da
-comparação de pacing só ocorre quando o alvo é um dos valores conhecidos
-(60/120/240) e o callback original `8247CE30` está instalado; alvos
-desconhecidos e o callback modificado preservam a rotina original. Os relógios
-de delta e de simulação e os registros do guest não são substituídos.
+queixa de que a gameplay ficava travada em 60 fps. O hook agora grava o alvo em
+**toda** chamada, sem o guard antigo que só agia quando o guest estava em 30/60.
+A CVar `aster_unlimited_target` seleciona `120` (`0x42F00000`) ou `240`
+(`0x43700000`); qualquer valor que não seja 120 cai em 240, para que uma leitura
+falha da CVar não mantenha o alvo antigo. O seed da comparação de pacing só
+ocorre quando o alvo é um dos valores conhecidos (60/120/240) e o callback
+original `8247CE30` está instalado. Os relógios de delta e de simulação e os
+registros do guest não são substituídos.
+
+### O segundo limite: vblank do guest
+
+Os logs de uma sessão com alvo 240 mostravam `last_target_bits=43700000`
+(240.0f) e `ASTER_SIM target=240`, mas apenas ~300 chamadas de frame a cada
+5 s (~60/s). O `ASTER_PACING` continuava esperando o contador de vblank. O
+patch `0023-guest-vblank-video-mode-clock.patch` prende os interrupts de vblank
+ao modo de vídeo do guest mesmo com VSync do host desligado. O modo de vídeo
+continuava no default de 60 Hz porque o launcher não passava a CVar
+`video_mode_refresh_rate` (o SDK a limita a 24–240 Hz). Sem elevar esse relógio,
+o alvo da engine em 240 não tinha efeito: o jogo continuava acordando 60 vezes
+por segundo.
+
+O launcher agora acrescenta `--video_mode_refresh_rate=120|240` sempre que o
+alvo é ilimitado, junto de `--aster_unlimited_target` e
+`--aster_experimental_unlimited_fps=true`. A apresentação imediata continua
+sendo solicitada por `--vulkan_allow_present_mode_immediate=true`; o vblank do
+guest e o alvo da engine passam a usar a mesma cadência. A validação de
+gameplay, física, combate, animações e áudio acima de 60 fps continua
+experimental.
 
 A opção está disponível em:
 

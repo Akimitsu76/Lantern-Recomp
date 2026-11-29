@@ -318,6 +318,9 @@ def check_mode_report(parser, report, target):
         if not any(argument.startswith('--aster_unlimited_target=') for argument in command):
             parser.error('O relatório ilimitado não registra o alvo da engine; '
                          'gere um novo probe com --fps-target unlimited.')
+        if not any(argument.startswith('--video_mode_refresh_rate=') for argument in command):
+            parser.error('O relatório ilimitado não registra a taxa de vblank do guest; '
+                         'gere um novo probe com --fps-target unlimited.')
         try:
             average = (float(report.get('present_calls_observed') or 0) /
                        float(report.get('elapsed_seconds') or 0))
