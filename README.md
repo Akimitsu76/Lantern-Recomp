@@ -26,10 +26,11 @@ Extraia a imagem do disco (.iso) ou a pasta com `default.xex`, selecione no laun
 |-------|------|
 | 1 | Baixe o [AppImage Linux](https://github.com/Akimitsu76/Lantern-Recomp/releases/latest/download/AsterNative-linux-x86_64.AppImage) ou o [EXE Windows](https://github.com/Akimitsu76/Lantern-Recomp/releases/latest/download/AsterNative-windows-x64.exe) |
 | 2 | Dê permissão de execução: `chmod +x AsterNative-linux-x86_64.AppImage` |
-| 3 | Abra o launcher e selecione a pasta com `default.xex` (dump do Xbox 360) |
-| 4 | Clique em **Gerar port/Atualizar port** |
-| 5 | Ajuste preset, FPS e outras opções na aba Gráficos |
-| 6 | Clique em **Jogar** |
+| 3 | Execute o AppImage: `./AsterNative-linux-x86_64.AppImage` <br>Se aparecer erro de FUSE, use: `APPIMAGE_EXTRACT_AND_RUN=1 ./AsterNative-linux-x86_64.AppImage` |
+| 4 | Abra o launcher e selecione a pasta com `default.xex` (dump do Xbox 360) |
+| 5 | Clique em **Gerar port/Atualizar port** |
+| 6 | Ajuste preset, FPS e outras opções na aba Gráficos |
+| 7 | Clique em **Jogar** |
 
 ---
 
@@ -37,7 +38,7 @@ Extraia a imagem do disco (.iso) ou a pasta com `default.xex`, selecione no laun
 
 | Versão | Tipo | Baixar |
 |--------|------|--------|
-| **v2.1** | Pré-release | [AppImage Linux](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v2.1/AsterNative-linux-x86_64.AppImage) · [EXE Windows](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v2.1/AsterNative-windows-x64.exe) |
+| **v0.1.4-rc.18** | Pré-release | [AppImage Linux](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v0.1.4-rc.18/AsterNative-linux-x86_64.AppImage) · [EXE Windows](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v0.1.4-rc.18/AsterNative-windows-x64.exe) |
 | **v0.1.4-rc.17** | Pré-release | [AppImage Linux](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v0.1.4-rc.17/AsterNative-linux-x86_64.AppImage) · [EXE Windows](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v0.1.4-rc.17/AsterNative-windows-x64.exe) |
 
 Verifique os arquivos com `sha256sum -c SHA256SUMS`.
