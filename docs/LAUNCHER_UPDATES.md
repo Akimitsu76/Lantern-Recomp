@@ -41,8 +41,10 @@ do launcher. O estado da última instalação aparece na aba Atualizações.
 **Primeira instalação:** os launchers antigos não têm esta função. É necessário
 baixar e abrir uma vez o novo EXE/AppImage com o atualizador. A partir dele, os
 próximos releases compatíveis podem ser instalados pela própria interface.
-Ao publicar, a versão de `native_port.__version__` deve corresponder à tag; o
-health check recusa um pacote com versão diferente da anunciada.
+Ao publicar, `__version__.py` (importado por `native_port`) deve corresponder à
+tag; o health check recusa um pacote com versão diferente da anunciada. Use
+`scripts/release.py` para verificar os dois executáveis e seus hashes antes do
+upload, conforme `RELEASE_PROCESS.md`.
 
 A reinicialização dos executáveis PyInstaller usa a variável pública
 [`PYINSTALLER_RESET_ENVIRONMENT`](https://pyinstaller.org/en/stable/advanced-topics.html#envvar-PYINSTALLER_RESET_ENVIRONMENT)

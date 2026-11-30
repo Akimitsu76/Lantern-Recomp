@@ -20,6 +20,8 @@ python3 -m unittest discover -s tests -v
 xvfb-run -a -s '-screen 0 1440x900x24' python3 -m unittest discover -s tests -v
 python3 -m native_port doctor
 python3 -m native_port gui
+python3 scripts/release.py check
+python3 -m native_port --version
 ```
 
 Fixtures em tests/fixtures.py são bytes sintéticos, sem código do jogo. Testam

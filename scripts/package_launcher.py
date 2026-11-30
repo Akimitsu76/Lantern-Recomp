@@ -78,7 +78,8 @@ def single_file(bundle, work, output, command, env, root, args):
         app_env = env.copy()
         app_env.update({'ARCH': 'x86_64', 'APPIMAGE_EXTRACT_AND_RUN': '1'})
         subprocess.run([str(args.appimagetool.resolve()), '--runtime-file',
-                        str(args.appimage_runtime.resolve()), str(appdir), str(artifact)],
+                        str(args.appimage_runtime.resolve()), '--comp', 'gzip',
+                        str(appdir), str(artifact)],
                        check=True, env=app_env, cwd=root)
         artifact.chmod(0o755)
     print(json.dumps({'single_file': str(artifact), 'bytes': artifact.stat().st_size,
@@ -87,11 +88,11 @@ def single_file(bundle, work, output, command, env, root, args):
 
 
 def project_version(root):
-    """Read the version from the source, without importing Tk-dependent modules."""
-    source = (Path(root) / 'native_port/__init__.py').read_text(encoding='utf8')
+    """Read the single source of truth without importing Tk-dependent modules."""
+    source = (Path(root) / '__version__.py').read_text(encoding='utf8')
     match = re.search(r"^__version__\s*=\s*'([^']+)'", source, re.MULTILINE)
     if not match:
-        raise ValueError('native_port/__init__.py não informa __version__')
+        raise ValueError('__version__.py não informa __version__')
     return match.group(1)
 
 
@@ -133,10 +134,10 @@ def copy_public(root, destination):
         shutil.copy2(root / 'scripts' / name, destination / 'scripts' / name)
         copied.append('scripts/' + name)
     (destination / 'docs').mkdir(exist_ok=True)
-    for name in ['PORTABLE_BUILD.md', 'THIRD_PARTY_NOTICES.md', 'HD_TEXTURES.md', 'WINDOWS_SPATIAL_SDK.md', 'SHADER_PREPARATION.md', 'LAUNCHER.md', 'LAUNCHER_UPDATES.md']:
+    for name in ['PORTABLE_BUILD.md', 'THIRD_PARTY_NOTICES.md', 'HD_TEXTURES.md', 'WINDOWS_SPATIAL_SDK.md', 'SHADER_PREPARATION.md', 'LAUNCHER.md', 'LAUNCHER_UPDATES.md', 'RELEASE_PROCESS.md']:
         shutil.copy2(root / 'docs' / name, destination / 'docs' / name)
         copied.append('docs/' + name)
-    for name in ['pyproject.toml']:
+    for name in ['pyproject.toml', '__version__.py']:
         shutil.copy2(root / name, destination / name)
         copied.append(name)
     shutil.copy2(root / 'docs/PORTABLE_BUILD.md', destination / 'README.md')

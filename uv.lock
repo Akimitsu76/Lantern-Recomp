@@ -4,7 +4,6 @@ requires-python = ">=3.11"
 
 [[package]]
 name = "aster-native"
-version = "0.1.4rc10"
 source = { editable = "." }
 
 [package.optional-dependencies]

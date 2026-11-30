@@ -269,8 +269,7 @@ class PackageTests(unittest.TestCase):
     def test_zip_has_manifest_at_the_top(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / 'native_port').mkdir()
-            (root / 'native_port/__init__.py').write_text("__version__ = '9.9.9'\n", encoding='utf8')
+            (root / '__version__.py').write_text("__version__ = '9.9.9'\n", encoding='utf8')
             (root / 'recomplauncher.json').write_text('{}', encoding='utf8')
             output = root / 'dist'
             output.mkdir()

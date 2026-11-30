@@ -149,6 +149,7 @@ class NativeBuildTests(unittest.TestCase):
                 renderer = Path(project_root) / 'integrations/rexglue/patches/0006-reviewed-hd-texture-override.patch'
                 return {'revision': 'synthetic-sdk', 'platform': platform,
                         'patches': {renderer.name: hashlib.sha256(renderer.read_bytes()).hexdigest()}}
+            generated_binary = b'fresh generated executable' + b'\x00\x00\x70\x42'
             def process(arguments, cwd, cancel, **options):
                 if 'init' in arguments:
                     project = Path(arguments[arguments.index('--project-root') + 1])
@@ -166,7 +167,7 @@ class NativeBuildTests(unittest.TestCase):
                 if '--build' in arguments:
                     build = Path(arguments[arguments.index('--build') + 1])
                     build.mkdir(parents=True, exist_ok=True)
-                    (build / ('aster_green_lantern.exe' if os.name == 'nt' else 'aster_green_lantern')).write_bytes(b'fresh generated executable')
+                    (build / ('aster_green_lantern.exe' if os.name == 'nt' else 'aster_green_lantern')).write_bytes(generated_binary)
                 return {'stdout': 'ok', 'stderr': '', 'returncode': 0}
             with patch.dict('os.environ', {'ASTER_USE_LEGACY_SDK': '0'}), \
                     patch('native_port.native_build.XEX_SHA256', sha), \
@@ -180,6 +181,8 @@ class NativeBuildTests(unittest.TestCase):
                     patch('native_port.native_cache.build_presenter_filter', return_value=cache), \
                     patch('native_port.native_cache.build_arena_lifetime', return_value=cache):
                 first = build_native(game, work)
+                self.assertEqual((root / first['binary']).read_bytes(), generated_binary,
+                                 'build must not rewrite float constants in the linked binary')
                 count = command.call_count
                 second = build_native(game, work)
                 self.assertEqual(first, second)

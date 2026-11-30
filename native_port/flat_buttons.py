@@ -124,6 +124,7 @@ class FlatButton(tk.Button):
         self._photos = {}
         self._all_photos = []
         self._img_size = None
+        self._natural_size = None
         self._base_dirty = True
         self._render_job = None
         self.bind('<Configure>', self._on_configure, add='+')
@@ -202,6 +203,7 @@ class FlatButton(tk.Button):
             if w < 2 or h < 2:
                 return
             measured = (w + 1, h + 1)
+            self._natural_size = measured
             if measured != self._img_size:
                 # Só descarta as fotos quando o tamanho realmente muda. Com
                 # ``reserve_text`` todas as variações de texto medem o mesmo
@@ -247,7 +249,11 @@ class FlatButton(tk.Button):
         w, h = self.winfo_width(), self.winfo_height()
         if w < 4 or h < 4:
             return
-        size = (w - 2, h - 2)
+        natural = self._natural_size or self._img_size or (2, 2)
+        # O primeiro <Configure> pode chegar antes da imagem natural ser
+        # aplicada. Preserve a altura medida do texto; a largura continua
+        # acompanhando a coluna do grid, inclusive quando ela é mais estreita.
+        size = (w - 2, max(h - 2, natural[1]))
         if size != self._img_size:
             self._configuring = True
             try:

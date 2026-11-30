@@ -249,3 +249,18 @@ antigos do build v10 são rejeitados. O modo continua **experimental**: a
 velocidade de física, combate, animações e áudio ainda não foi certificada acima
 de 60 fps. Constantes: 30 = `0x41F00000`, 60 = `0x42700000`,
 120 = `0x42F00000`, 240 = `0x43700000`.
+
+## Substituição binária global rejeitada — 29/11/2026
+
+Um pós-processamento que trocava toda ocorrência little-endian de `60.0f` por
+`240.0f` no executável foi removido. Ele não distinguia o alvo da engine de outras
+constantes de código/dados. No A/B com os mesmos flags de 240 e perfis isolados, o
+binário anterior apresentou a abertura normalmente e zero violações; o binário
+pós-processado produziu tela preta e 14.806 violações de escrita em `0x58` em 25 s.
+O hash funcional é `520992082d225ddbb0e393d409d7325cf9a8783c357757a3e26e633059986c4c`;
+o defeituoso preservado para evidência é `97947a7ce55fd5bd554c70e6e381d3e14cef1f070378f735fa25b339c4993bf1`.
+
+O caminho suportado continua sendo o hook `portable_timing.cpp`: no backup, o log
+registrou `target=240` sem modificar o executável após o link. Não há etapa de patch
+binário no build. A regressão em `test_native_build.py` exige que constantes float
+presentes no executável produzido permaneçam byte a byte intactas.

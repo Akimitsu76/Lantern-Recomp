@@ -24,7 +24,7 @@ Extraia a imagem do disco (.iso) ou a pasta com `default.xex`, selecione no laun
 
 | Passo | Ação |
 |-------|------|
-| 1 | Baixe o [AppImage Linux](https://github.com/Akimitsu76/Lantern-Recomp/releases/latest/download/AsterNative-linux-x86_64.AppImage) ou o [EXE Windows](https://github.com/Akimitsu76/Lantern-Recomp/releases/latest/download/AsterNative-windows-x64.exe) |
+| 1 | Baixe o AppImage Linux ou o EXE Windows da versão atual na seção **Releases** abaixo |
 | 2 | Dê permissão de execução: `chmod +x AsterNative-linux-x86_64.AppImage` |
 | 3 | Execute o AppImage: `./AsterNative-linux-x86_64.AppImage` <br>Se aparecer erro de FUSE, use: `APPIMAGE_EXTRACT_AND_RUN=1 ./AsterNative-linux-x86_64.AppImage` |
 | 4 | Abra o launcher e selecione a pasta com `default.xex` (dump do Xbox 360) |
@@ -36,12 +36,13 @@ Extraia a imagem do disco (.iso) ou a pasta com `default.xex`, selecione no laun
 
 ## 📦 Releases
 
+<!-- VERSAO_ATUAL:INICIO -->
 | Versão | Tipo | Baixar |
 |--------|------|--------|
 | **v0.1.4-rc.18** | Pré-release | [AppImage Linux](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v0.1.4-rc.18/AsterNative-linux-x86_64.AppImage) · [EXE Windows](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v0.1.4-rc.18/AsterNative-windows-x64.exe) |
-| **v0.1.4-rc.17** | Pré-release | [AppImage Linux](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v0.1.4-rc.17/AsterNative-linux-x86_64.AppImage) · [EXE Windows](https://github.com/Akimitsu76/Lantern-Recomp/releases/download/v0.1.4-rc.17/AsterNative-windows-x64.exe) |
+<!-- VERSAO_ATUAL:FIM -->
 
-Verifique os arquivos com `sha256sum -c SHA256SUMS`.
+Baixe também o `SHA256SUMS` da mesma tag e verifique os arquivos com `sha256sum -c SHA256SUMS`.
 
 ---
 
@@ -58,6 +59,7 @@ Verifique os arquivos com `sha256sum -c SHA256SUMS`.
 - [Instalação detalhada](docs/PORTABLE_BUILD.md)
 - [Notas do launcher](docs/LAUNCHER.md)
 - [Atualizações do launcher](docs/LAUNCHER_UPDATES.md)
+- [Versionamento e publicação](docs/RELEASE_PROCESS.md)
 - [Texturas HD](docs/HD_TEXTURES.md)
 - [Preparação de shaders](docs/SHADER_PREPARATION.md)
 - [SDK espacial Windows](docs/WINDOWS_SPATIAL_SDK.md)

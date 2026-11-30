@@ -169,12 +169,14 @@ comece com uma ou duas tarefas paralelas.
 
 ## Empacotar o launcher
 
-Use Python/PyInstaller da plataforma de destino. O script
-`scripts/package_launcher.py` aceita `--cmake-data` e `--ninja` para incluir as
-ferramentas portáteis e produz os arquivos em `dist/`. O pacote Linux é gerado
-com Python standalone e Ninja manylinux, evitando depender da glibc 2.44 desta
-máquina de desenvolvimento. Para Windows foi usado Python Windows sob Wine;
-isso testa o launcher, não substitui testes do jogo em um PC Windows.
+Use Python/PyInstaller da plataforma de destino. Para uma release, o wrapper
+`scripts/release.py build` chama `scripts/package_launcher.py --single-file` e
+confere a versão embutida no executável produzido. Os argumentos `--cmake-data` e
+`--ninja` incluem as ferramentas portáteis; Linux também requer os argumentos
+AppImage/Tk documentados em `RELEASE_PROCESS.md`. O pacote Linux usa Python
+standalone e Ninja manylinux, evitando depender da glibc da máquina de
+desenvolvimento. Para Windows foi usado Python Windows sob Wine; isso testa o
+launcher, não substitui testes do jogo em um PC Windows.
 
 A distribuição usa uma lista explícita de fontes/recursos públicos. `.aster`,
 dumps e gamecode gerado nunca entram no pacote. `PACKAGE.json` contém os hashes

@@ -1,89 +1,76 @@
 # Arquivos únicos para Releases
 
-Os assets da pré-release experimental v0.1.4-rc.4 são:
+Os assets executáveis obrigatórios de uma release são:
 
-- `AsterNative-windows-x64.exe` — executável Windows com recursos embutidos.
-- `AsterNative-linux-x86_64.AppImage` — AppImage Linux com recursos embutidos.
-- `SHA256SUMS` — checksums somente desses dois executáveis.
-- `LEIA-ME-ATUALIZACAO.md` — instruções curtas do launcher e limites conhecidos.
+- `AsterNative-windows-x64.exe` — executável Windows com recursos embutidos;
+- `AsterNative-linux-x86_64.AppImage` — AppImage Linux com recursos embutidos;
+- `SHA256SUMS` — checksums de todos os assets da mesma revisão.
 
-Launchers anteriores não têm a aba **Atualizações**: baixe e abra esta versão
-manualmente uma vez. Depois disso, os próximos releases compatíveis podem ser
-instalados pela própria interface, que preserva dump, saves e preferências.
+Também podem ser publicados os ZIPs `LanternRecomp-v<versão>-<plataforma>.zip`
+para instalação pelo RecompLauncher e `LEIA-ME-ATUALIZACAO.md`. Os ZIPs contêm o
+mesmo executável da plataforma e `recomplauncher.json` na raiz. Não misture assets
+ou checksums de tags diferentes.
 
-Esses quatro arquivos são os assets obrigatórios da prerelease. ZIP e TAR.GZ são
-formatos anteriores opcionais e não substituem os executáveis acima. O `.exe`
-único não depende de `app` ou `_internal` ao lado. Os arquivos não são assinados
-digitalmente. O jogo não está incluído.
+Launchers anteriores à aba **Atualizações** precisam ser substituídos manualmente
+uma vez. Depois disso, releases compatíveis podem ser instalados pela interface,
+que preserva dump, saves e preferências. O `.exe` único não depende de `app` ou
+`_internal` ao lado. Os arquivos não são assinados digitalmente e o jogo não está
+incluído.
 
 O primeiro uso instala recursos públicos em `%LOCALAPPDATA%/AsterNative/app`
 (Windows) ou `${XDG_DATA_HOME:-~/.local/share}/aster-native/app` (Linux). Os dados
-persistentes ficam em `.aster` dentro dessa pasta. Atualizações preservam essa
-pasta. `ASTER_DATA_HOME` permite escolher uma pasta de dados distinta.
+persistentes ficam em `.aster` dentro dessa pasta. `ASTER_DATA_HOME` permite
+escolher uma pasta de dados distinta.
 
-## Reproduzir
+## Procedimento atual
 
-Acrescente `--single-file` aos argumentos de `scripts/package_launcher.py`,
-executado pelo Python da plataforma de destino com PyInstaller disponível.
-Forneça `--cmake-data` e `--ninja` como no empacotamento anterior.
+Use [RELEASE_PROCESS.md](RELEASE_PROCESS.md) como fonte do procedimento de versão,
+build, checksum, verificação e publicação. O comando central é:
 
-No Linux, use o Python portátil de empacotamento já preparado (Python 3.13 com
-PyInstaller, Pillow, xxhash e capstone) e forneça também `--appimagetool` e
-`--appimage-runtime`. O runtime Python standalone foi verificado com glibc 2.17
-como referência máxima, evitando impor a glibc da máquina de desenvolvimento aos
-usuários. O arquivo `appimage-runtime-LICENSE` deve estar ao lado do runtime. Os binários oficiais
-usados nesta execução foram verificados pelos digests publicados no GitHub:
+```sh
+python3 scripts/release.py --help
+```
+
+Em resumo, acrescente `--single-file` a `scripts/package_launcher.py` por meio de
+`scripts/release.py build`. Esse wrapper também executa o artefato com `--version`
+e vincula a evidência ao hash do arquivo. A publicação exige evidências dos dois
+sistemas e confere os digests remotos após o upload.
+
+No Linux, forneça `--appimagetool` e `--appimage-runtime`, além do Python portátil,
+CMake/Ninja e runtime Tk exigidos pelo empacotamento. O arquivo
+`appimage-runtime-LICENSE` deve estar ao lado do runtime. Os binários oficiais
+AppImage usados originalmente foram verificados com:
 
 - AppImage/appimagetool, continuous, x86_64: SHA-256
-  `95cbe7cce9717fce90c484e34052ee7c7f1d7635b33c12525b4776826a7d29b6`.
+  `95cbe7cce9717fce90c484e34052ee7c7f1d7635b33c12525b4776826a7d29b6`;
 - AppImage/type2-runtime, continuous, runtime-x86_64: SHA-256
   `617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46`.
 
-Não confie que a tag continuous conservará os mesmos arquivos: confira o hash.
-O runtime é incorporado; o appimagetool serve apenas para empacotar.
+A tag `continuous` pode mudar: confira sempre os hashes das ferramentas de build.
+Esses hashes identificam dependências de empacotamento, não os launchers publicados.
 
-O AppImage pode ser aberto com FUSE ou com
-`APPIMAGE_EXTRACT_AND_RUN=1 ./AsterNative-linux-x86_64.AppImage`.
+O empacotamento fixa SquashFS **gzip**, compatível com o runtime AppImage usado
+pelo projeto. Não use Zstandard com esse runtime: ele impede a extração sem FUSE.
+O AppImage pode ser aberto com FUSE ou com:
+
+```sh
+APPIMAGE_EXTRACT_AND_RUN=1 ./AsterNative-linux-x86_64.AppImage
+```
+
 Workers usam extração automática para evitar depender de uma montagem antiga.
 
-## Publicação do código
+## Escopo e validação
 
-As mudanças deste empacotamento estão na árvore original do projeto. Antes de
-publicar, compare os arquivos públicos com o checkout da branch remota. A
-auditoria inclui `native_port/`, `apps/`, `scripts/`, `integrations/rexglue/`,
-`games/` (somente metadados/hints revisados), `tests/` e fixtures públicas,
-`docs/`, README, CMake/pyproject e, quando incluídos, workflows de CI. `.aster`,
-dumps, saves, texturas extraídas/HD, código gerado do jogo e executáveis de build
-nunca entram no repositório.
+A distribuição usa uma lista explícita de fontes/recursos públicos. `.aster`, dumps,
+saves, texturas extraídas/HD, código gerado do jogo e builds locais nunca entram no
+pacote. `PACKAGE.json` contém os hashes dos arquivos distribuídos. Consulte
+`LICENSES` e `THIRD_PARTY_NOTICES.md`.
 
-A pré-release v0.1.4-rc.4 preserva os patches 0024 (profundidade em 2x/3x),
-0025 (pré-compilação de shaders conhecidos), 0026 (cache de formato do pipeline
-do presenter Vulkan), 0027 (submissão Vulkan assíncrona sem drenar workers),
-0028 (uma repetição do pedido de tela cheia no primeiro foco), 0031 (FXAA Quality
-3.11 no Vulkan), 0032 (atualização da conexão de apresentação em tamanho nativo
-repetido), 0030 (ASTERUI2 RGBA8 opcional para cobertura de UI), 0029
-(diagnóstico opcional de c255) e 0033 (espera da fila de apresentação na
-retirada da swapchain), e acrescenta 0034 (cache LRU limitado de fontes DDS e
-metadados de mip). A integração do backend é 23. O módulo de requisitos e as
-opções independentes de gráficos continuam incluídos. Não altere o requisito de
-toolchain: Clang/C++23 e, no Windows, Build Tools/Windows SDK continuam
-necessários para GERAR o jogo, embora Python não seja necessário para ABRIR o
-launcher.
+Trocar apenas o executável não atualiza o backend compilado. O usuário deve usar
+**Gerar port/Atualizar port**; saves e cache são preservados e o build anterior fica
+em outra pasta. Atalhos/Steam também precisam apontar para o launcher novo.
 
-Os hashes dos assets desta revisão são:
-
-- `AsterNative-linux-x86_64.AppImage` (53.152.248 bytes):
-  `a76864faa255878c6ab31db62d3d2c80a7b690339d9c3508b89bffbe6c2dd0d0`
-- `AsterNative-windows-x64.exe` (61.337.400 bytes):
-  `5296bc1f944e4a9e5375dd811107fa0196ea355dadb8291aa6da99dc70f4ffc0`
-
-Trocar apenas o executável não atualiza o backend compilado. Use **Gerar
-port/Atualizar port** e preserve saves/cache; o build anterior permanece em
-outra pasta. Atualize também atalhos/Steam que ainda apontem para o arquivo
-anterior.
-
-A validação local de empacotamento fica em `.aster/` (privado) e não é enviada.
-Windows foi testado via Wine; o jogo em Windows real continua sem validação.
-O workflow público `native-graphics-windows.yml` só produz evidência se for
-publicado e executado; sem escopo `workflow` no token, ele precisa ser incluído
-manualmente e nenhum resultado de CI deve ser anunciado.
+Testes de interface sob Wine não certificam o jogo em Windows real. Smoke de versão,
+smoke gráfico, testes automatizados e validação de gameplay são evidências distintas
+e devem ser descritos sem extrapolação nas notas da release. Hashes e resultados de
+releases antigas permanecem apenas em seus documentos históricos.

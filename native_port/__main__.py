@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 from games.green_lantern import GreenLantern
+from . import __version__
 from .diagnostics import diagnostics
 from .errors import PortError
 from .native_build import build_native
@@ -16,6 +17,7 @@ PROJECT = project_root(__file__)
 
 def main():
     parser = argparse.ArgumentParser(description='Aster Native — framework experimental de portabilidade')
+    parser.add_argument('--version', action='version', version=__version__)
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('doctor')
     sub.add_parser('gui')

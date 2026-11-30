@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aster-native"
-version = "0.1.4rc10"
+dynamic = ["version"]
 description = "Local source preparation framework for native port research"
 requires-python = ">=3.11"
 
@@ -18,5 +18,11 @@ aster-native = "native_port.__main__:main"
 [tool.pytest.ini_options]
 pythonpath = ["."]
 
+[tool.setuptools.dynamic]
+version = {attr = "__version__.__version__"}
+
 [tool.setuptools.packages.find]
 include = ["native_port*", "games*"]
+
+[tool.setuptools]
+py-modules = ["__version__"]
