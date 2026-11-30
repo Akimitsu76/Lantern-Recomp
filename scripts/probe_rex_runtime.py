@@ -199,6 +199,9 @@ def main() -> int:
     parser.add_argument('--keyboard', action='store_true', help='Enable SDK keyboard controller mapping.')
     parser.add_argument('--human-session', action='store_true',
                         help='Observe a human-controlled session until the player closes the game; no automatic inputs.')
+    parser.add_argument('--human-capture-interval', type=int, default=15,
+                        choices=range(1, 121), metavar='1..120',
+                        help='Seconds between window captures in a human session (default 15).')
     parser.add_argument('--executable-dir', type=Path, help='Isolated local build directory under .aster/build.')
     parser.add_argument('--runtime-root', type=Path, help='Isolated profile/cache directory under .aster/runtime.')
     parser.add_argument('--vsync', choices=('on', 'off'))
@@ -255,6 +258,8 @@ def main() -> int:
                         help='Use info for performance controls matching normal play; debug retains diagnostic detail. GPU trace overrides this.')
     parser.add_argument('--spatial-sdk', action='store_true',
                         help='Use the verified source SDK installation and embedded FSR1 presentation.')
+    parser.add_argument('--vulkan-force-expand-point-sprites-in-vs', action='store_true',
+                        help='Force Vulkan point sprite expansion in vertex shader (forces geometry shader path).')
     parser.add_argument('--presenter-compat', type=Path,
                         help='Load the pinned local presenter compatibility library for this child only.')
     parser.add_argument('--press', action='append', default=[], metavar='SECONDS:KEY[:HOLD]',
@@ -430,6 +435,8 @@ def main() -> int:
         command.append('--aster_scaled_resolve_diagnostics=true')
     if args.frame_diagnostics:
         command.append('--aster_frame_diagnostics=true')
+    if args.vulkan_force_expand_point_sprites_in_vs:
+        command.append('--vulkan-force-expand-point-sprites-in-vs')
     if fps_target == '60':
         command.append('--aster_experimental_60fps=true')
     elif fps_target == 'unlimited':
@@ -596,7 +603,9 @@ def main() -> int:
                         previous = captures.pop(0)
                         if previous.get('path'):
                             Path(previous['path']).unlink(missing_ok=True)
-                    next_capture = now - start + (15 if args.human_session else 2 if next_capture < 5 else 5)
+                    next_capture = now - start + (
+                        args.human_capture_interval if args.human_session
+                        else 2 if next_capture < 5 else 5)
                 try:
                     process.wait(timeout=0.2 if deadline is None else min(0.2, max(0.01, deadline - time.monotonic())))
                 except subprocess.TimeoutExpired:
